@@ -1,7 +1,7 @@
 import type { Definition, Link } from "mdast";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { debuglog } from "node:util";
+import { debuglog, deprecate } from "node:util";
 import type { MdastPluginDefinition, MdastVisitorContext } from "satteri";
 import { defineMdastPlugin } from "satteri";
 import {
@@ -33,6 +33,17 @@ const debug = debuglog("satteri-relative-markdown-links");
 
 /** A mdast node whose `url` field carries a link target (`link` and `definition`). */
 type UrlNode = Link | Definition;
+
+// The satteri 0.9 / 0.10 path. `deprecate` warns once per process, on first use,
+// and honors Node's `--no-deprecation` flag.
+const setUrlLegacy = deprecate(
+    (ctx: MdastVisitorContext, node: Link, url: string): void => {
+        ctx.setProperty(node, "url", url);
+    },
+    "satteri-relative-markdown-links: support for satteri 0.9 and 0.10 is deprecated and " +
+        "will be removed in a future release. Upgrade to satteri 0.11.5 or later.",
+    "SRML_DEP_SATTERI",
+);
 
 /**
  * Build the visitor that rewrites a relative markdown link's `url` to its final
@@ -129,8 +140,14 @@ function makeRewrite(options: ValidatedOptions) {
         debug("Final URL                            : %s", webPathFinal);
 
         // `url` is a string field on both `link` and `definition`; the cast
-        // picks a single concrete overload (setProperty only needs the node id).
-        ctx.setProperty(node as Link, "url", webPathFinal);
+        // picks a single concrete overload (only the node id is needed).
+        // satteri 0.11 added `setField` and deprecated `setProperty` on MDAST.
+        // 0.9 and 0.10 only have the latter.
+        if (typeof ctx.setField === "function") {
+            ctx.setField(node as Link, "url", webPathFinal);
+        } else {
+            setUrlLegacy(ctx, node as Link, webPathFinal);
+        }
     };
 }
 

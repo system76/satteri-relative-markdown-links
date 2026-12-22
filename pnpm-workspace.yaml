@@ -1,2 +1,2 @@
-allowBuilds:
-  esbuild: set this to true or false
+# astro is an optional peer. Without this, pnpm installs it (and its whole tree) here.
+autoInstallPeers: false
