@@ -129,8 +129,14 @@ function makeRewrite(options: ValidatedOptions) {
         debug("Final URL                            : %s", webPathFinal);
 
         // `url` is a string field on both `link` and `definition`; the cast
-        // picks a single concrete overload (setProperty only needs the node id).
-        ctx.setProperty(node as Link, "url", webPathFinal);
+        // picks a single concrete overload (only the node id is needed).
+        // satteri 0.11 added `setField` and deprecated `setProperty` on MDAST.
+        // 0.9 and 0.10 only have the latter.
+        if (typeof ctx.setField === "function") {
+            ctx.setField(node as Link, "url", webPathFinal);
+        } else {
+            ctx.setProperty(node as Link, "url", webPathFinal);
+        }
     };
 }
 
