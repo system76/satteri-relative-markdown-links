@@ -192,4 +192,4 @@ The rewrite logic follows that plugin closely.
 
 ## License
 
-GPL-3.0
+MIT
