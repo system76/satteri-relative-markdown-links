@@ -33,6 +33,9 @@ pnpm add @system76/satteri-relative-markdown-links satteri
 
 Supported satteri versions are `^0.9.0 || ^0.10.0 || ^0.11.5 || ^0.12.0`. Versions 0.11.1, 0.11.3 and 0.11.4 are left out because they were published without their native bindings and can't be loaded.
 
+Support for satteri 0.9 and 0.10 is deprecated and will be removed in a future release. On those
+versions the plugin prints a one-time deprecation warning (`SRML_DEP_SATTERI`).
+
 Astro is an optional peer dependency. Supported versions are `^6.4.0 || ^7.0.0`. Astro 6.4 is the first release
 that reads `markdown.processor`; older releases build without errors but leave links unrewritten.
 
